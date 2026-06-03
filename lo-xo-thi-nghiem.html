@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thí Nghiệm Độ Dãn Lò Xo</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Nunito:wght@400;600;700&display=swap');
+
+  :root {
+    --bg: #0f1b2d;
+    --panel: #162236;
+    --panel2: #1e2f45;
+    --border: #2a4060;
+    --accent: #00d4ff;
+    --accent2: #00ff9f;
+    --warn: #ffcc00;
+    --danger: #ff4444;
+    --text: #e8f4ff;
+    --text2: #8baabf;
+    --spring-ok: #00d4ff;
+    --spring-warn: #ffcc00;
+    --spring-danger: #ff4444;
+    --coil: #4a90d9;
+    --stand: #8b9ec4;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Stars background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: 
+      radial-gradient(1px 1px at 10% 15%, rgba(255,255,255,.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 30% 40%, rgba(255,255,255,.2) 0%, transparent 100%),
+      radial-gradient(1px 1px at 60% 20%, rgba(255,255,255,.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 80% 70%, rgba(255,255,255,.2) 0%, transparent 100%),
+      radial-gradient(1px 1px at 50% 80%, rgba(255,255,255,.25) 0%, transparent 100%),
+      radial-gradient(600px 600px at 20% 60%, rgba(0,212,255,.04) 0%, transparent 70%),
+      radial-gradient(400px 400px at 80% 20%, rgba(0,255,159,.03) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrapper { position: relative; z-index: 1; display: flex; flex-direction: column; min-height: 100vh; }
+
+  /* Header */
+  header {
+    background: linear-gradient(135deg, #0a2540 0%, #163456 100%);
+    border-bottom: 2px solid var(--border);
+    padding: 12px 24px;
+    display: flex; align-items: center; gap: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,.5);
+  }
+  .header-icon { font-size: 2rem; }
+  header h1 {
+    font-family: 'Baloo 2', sans-serif;
+    font-size: 1.4rem; font-weight: 800;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    line-height: 1.2;
+  }
+  header p { font-size: .8rem; color: var(--text2); }
+  .header-badge {
+    margin-left: auto;
+    background: rgba(0,212,255,.15);
+    border: 1px solid rgba(0,212,255,.3);
+    color: var(--accent);
+    font-size: .75rem; font-weight: 700;
+    padding: 4px 12px; border-radius: 20px;
+  }
+
+  /* Main layout */
+  .main { display: flex; gap: 0; flex: 1; }
+
+  /* Left control panel */
+  .controls {
+    width: 210px; min-width: 210px;
+    background: var(--panel);
+    border-right: 2px solid var(--border);
+    padding: 14px 10px;
+    display: flex; flex-direction: column; gap: 10px;
+    overflow-y: auto;
+  }
+  .ctrl-section-title {
+    font-size: .8rem; font-weight: 700; letter-spacing: .08em;
+    color: var(--text2); text-transform: uppercase;
+    padding: 0 4px 4px; border-bottom: 1px solid var(--border);
+  }
+  .weight-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .btn {
+    background: var(--panel2); border: 1.5px solid var(--border);
+    color: var(--text); border-radius: 8px; padding: 8px 8px;
+    font-family: 'Nunito', sans-serif; font-size: .9rem; font-weight: 700;
+    cursor: pointer; transition: all .2s; text-align: center; line-height: 1.3;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,212,255,.2); }
+  .btn:active { transform: translateY(0); }
+  .btn.primary { background: linear-gradient(135deg, #005f8a, #007ab0); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover { background: linear-gradient(135deg, #007ab0, #00a0d0); }
+  .btn.danger-btn { border-color: rgba(255,68,68,.4); color: #ff8888; }
+  .btn.danger-btn:hover { border-color: var(--danger); color: var(--danger); }
+  .btn.success-btn { border-color: rgba(0,255,159,.4); color: var(--accent2); }
+  .btn.success-btn:hover { border-color: var(--accent2); }
+  .btn.active-toggle { background: rgba(0,212,255,.15); border-color: var(--accent); color: var(--accent); }
+  .btn-full { grid-column: 1 / -1; }
+
+  .weight-btn-inner { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .weight-icon { font-size: 1.2rem; }
+  .weight-count { font-size: .65rem; color: var(--text2); }
+
+  /* Center experiment area */
+  .experiment-area {
+    flex: 1;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 20px 10px 10px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .status-bar {
+    width: 100%; max-width: 600px;
+    display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; justify-content: center;
+  }
+  .status-pill {
+    padding: 6px 16px; border-radius: 20px; font-size: .9rem; font-weight: 700;
+    border: 1.5px solid;
+    transition: all .3s;
+  }
+  .status-ok { background: rgba(0,255,159,.1); border-color: rgba(0,255,159,.4); color: var(--accent2); }
+  .status-warn { background: rgba(255,204,0,.1); border-color: rgba(255,204,0,.5); color: var(--warn); }
+  .status-danger { background: rgba(255,68,68,.15); border-color: rgba(255,68,68,.5); color: var(--danger); }
+
+  /* Canvas container */
+  .canvas-wrap {
+    position: relative;
+    width: 100%; max-width: 560px;
+    background: linear-gradient(180deg, #0d1e33 0%, #111827 100%);
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 8px 40px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.05);
+  }
+  canvas { display: block; width: 100%; }
+
+  /* Measurements overlay */
+  .measurements {
+    display: flex; gap: 16px; margin-top: 12px; flex-wrap: wrap; justify-content: center;
+  }
+  .measure-card {
+    background: var(--panel);
+    border: 1.5px solid var(--border);
+    border-radius: 10px; padding: 8px 16px; text-align: center;
+    min-width: 100px;
+    transition: border-color .3s;
+  }
+  .measure-card.highlight { border-color: var(--accent); }
+  .measure-label { font-size: .8rem; color: var(--text2); text-transform: uppercase; letter-spacing: .05em; }
+  .measure-val { font-family: 'Baloo 2', sans-serif; font-size: 1.7rem; font-weight: 800; color: var(--accent); line-height: 1.2; }
+  .measure-unit { font-size: .8rem; color: var(--text2); }
+
+  /* Right data panel */
+  .data-panel {
+    width: 300px; min-width: 280px;
+    background: var(--panel);
+    border-left: 2px solid var(--border);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .panel-header {
+    padding: 12px 16px; border-bottom: 2px solid var(--border);
+    font-family: 'Baloo 2', sans-serif; font-size: .95rem; font-weight: 700;
+    color: var(--accent); display: flex; align-items: center; gap: 8px;
+  }
+  .table-wrap { overflow-y: auto; flex: 1; }
+  table { width: 100%; border-collapse: collapse; font-size: .82rem; }
+  thead th {
+    background: var(--panel2); color: var(--text2);
+    padding: 8px 6px; text-align: center;
+    border-bottom: 2px solid var(--border);
+    font-weight: 700; letter-spacing: .03em;
+    position: sticky; top: 0; z-index: 2;
+  }
+  tbody td { padding: 7px 5px; text-align: center; border-bottom: 1px solid rgba(42,64,96,.5); }
+  tbody tr:hover td { background: rgba(0,212,255,.05); }
+  .td-ok { color: var(--accent2); font-weight: 700; }
+  .td-warn { color: var(--warn); font-weight: 700; }
+  .td-danger { color: var(--danger); font-weight: 700; }
+
+  /* Conclusion box */
+  .conclusion {
+    margin: 10px 16px 10px;
+    background: linear-gradient(135deg, rgba(0,255,159,.08), rgba(0,212,255,.08));
+    border: 1.5px solid rgba(0,255,159,.3);
+    border-radius: 10px; padding: 12px;
+    font-size: .85rem; line-height: 1.6; color: var(--text2);
+    display: none;
+  }
+  .conclusion.show { display: block; }
+  .conclusion strong { color: var(--accent2); display: block; margin-bottom: 6px; font-size: .9rem; }
+
+  /* Force vectors overlay in canvas */
+  .spring-info {
+    position: absolute; top: 10px; left: 10px;
+    background: rgba(10,25,50,.85);
+    border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 12px; font-size: .82rem;
+    display: none;
+  }
+  .spring-info.show { display: block; }
+  .force-row { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+  .force-arrow-down { color: #ff6b6b; font-size: 1rem; }
+  .force-arrow-up { color: #00ff9f; font-size: 1rem; }
+
+  /* Oscillation */
+  @keyframes weightDrop {
+    0% { transform: translateY(-30px); opacity: 0; }
+    100% { transform: translateY(0); opacity: 1; }
+  }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .main { flex-direction: column; }
+    .controls { width: 100%; min-width: unset; flex-direction: row; flex-wrap: wrap; }
+    .data-panel { width: 100%; min-width: unset; border-left: none; border-top: 2px solid var(--border); }
+  }
+
+  .new-row { animation: rowIn .4s ease; }
+  @keyframes rowIn {
+    from { background: rgba(0,212,255,.15); }
+    to { background: transparent; }
+  }
+
+  .tooltip {
+    position: absolute; background: rgba(10,25,50,.95);
+    border: 1px solid var(--border); border-radius: 6px;
+    padding: 6px 10px; font-size: .72rem; color: var(--text);
+    pointer-events: none; white-space: nowrap;
+    display: none; z-index: 100;
+  }
+</style>
+</head>
+<body>
+<div class="wrapper">
+  <header>
+    <div class="header-icon">🔬</div>
+    <div>
+      <h1>Thí Nghiệm Độ Dãn Lò Xo</h1>
+      <p>Khoa học Tự nhiên · THCS · Lực đàn hồi & Giới hạn đàn hồi</p>
+    </div>
+    <div class="header-badge">⚡ Tương tác</div>
+  </header>
+
+  <div class="main">
+    <!-- Controls -->
+    <div class="controls">
+      <div class="ctrl-section-title">🎮 Điều khiển</div>
+      <button class="btn primary btn-full" onclick="startExperiment()">▶ Bắt đầu thí nghiệm</button>
+
+      <div class="ctrl-section-title">➕ Thêm quả nặng (100g/quả)</div>
+      <div class="weight-grid">
+        <button class="btn" onclick="addWeight()" title="Thêm 1 quả nặng 100g">
+          <div class="weight-icon">⚖️</div>
+          <div>+1 quả</div>
+          <div class="weight-count">100 g</div>
+        </button>
+        <button class="btn" onclick="addWeights(2)">
+          <div class="weight-icon">⚖️⚖️</div>
+          <div>+2 quả</div>
+          <div class="weight-count">200 g</div>
+        </button>
+        <button class="btn btn-full" onclick="removeWeight()">➖ Tháo 1 quả nặng</button>
+        <button class="btn btn-full danger-btn" onclick="removeAllWeights()">🗑 Tháo tất cả</button>
+      </div>
+
+      <div class="ctrl-section-title">👁 Hiển thị</div>
+      <button class="btn btn-full" id="btnRuler" onclick="toggleRuler()">📏 Ẩn/Hiện thước</button>
+      <button class="btn btn-full" id="btnForce" onclick="toggleForce()">⬆️ Hiện vectơ lực</button>
+      <button class="btn btn-full" id="btnExplain" onclick="toggleExplain()">💡 Giải thích lực</button>
+
+      <div class="ctrl-section-title">🔧 Thí nghiệm</div>
+      <button class="btn btn-full success-btn" onclick="testElastic()">🔍 Khảo sát giới hạn</button>
+      <button class="btn btn-full" onclick="newSpring()">🌀 Thay lò xo mới</button>
+      <button class="btn btn-full danger-btn" onclick="resetAll()">🔄 Đặt lại hoàn toàn</button>
+      <button class="btn btn-full" onclick="clearData()">🗂 Xóa bảng dữ liệu</button>
+    </div>
+
+    <!-- Experiment Canvas -->
+    <div class="experiment-area">
+      <div class="status-bar">
+        <div class="status-pill status-ok" id="statusPill">✅ Chưa treo vật</div>
+        <div class="status-pill status-ok" id="weightPill">Số quả: 0</div>
+      </div>
+
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="c" width="560" height="560"></canvas>
+        <div class="spring-info" id="forceInfo">
+          <div class="force-row"><span class="force-arrow-down">↓</span> <span id="fGrav">Trọng lực: 0.00 N</span></div>
+          <div class="force-row"><span class="force-arrow-up">↑</span> <span id="fElastic">Lực đàn hồi: 0.00 N</span></div>
+          <div style="font-size:.65rem;color:var(--text2);margin-top:4px;" id="fExplain"></div>
+        </div>
+      </div>
+
+      <div class="measurements" id="measurements">
+        <div class="measure-card" id="cardL0">
+          <div class="measure-label">Chiều dài ban đầu l₀</div>
+          <div class="measure-val" id="valL0">150</div>
+          <div class="measure-unit">mm</div>
+        </div>
+        <div class="measure-card" id="cardL">
+          <div class="measure-label">Chiều dài hiện tại l</div>
+          <div class="measure-val" id="valL">150</div>
+          <div class="measure-unit">mm</div>
+        </div>
+        <div class="measure-card highlight" id="cardDL">
+          <div class="measure-label">Độ dãn Δl = l − l₀</div>
+          <div class="measure-val" id="valDL" style="color:var(--accent2)">0</div>
+          <div class="measure-unit">mm</div>
+        </div>
+        <div class="measure-card">
+          <div class="measure-label">Khối lượng treo</div>
+          <div class="measure-val" id="valMass" style="color:var(--warn)">0</div>
+          <div class="measure-unit">g</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Data panel -->
+    <div class="data-panel">
+      <div class="panel-header">📊 Bảng kết quả thí nghiệm</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>m (g)</th>
+              <th>l₀ (mm)</th>
+              <th>l (mm)</th>
+              <th>Δl (mm)</th>
+              <th>Trạng thái</th>
+            </tr>
+          </thead>
+          <tbody id="dataBody"></tbody>
+        </table>
+      </div>
+      <div class="conclusion" id="conclusion">
+        <strong>📝 Kết luận thí nghiệm</strong>
+        Khối lượng vật treo càng lớn thì độ dãn của lò xo càng lớn. Trong giới hạn đàn hồi, độ dãn của lò xo tăng theo lực tác dụng và khi bỏ lực tác dụng, lò xo trở về chiều dài ban đầu. Nếu lực tác dụng vượt quá giới hạn đàn hồi thì lò xo bị biến dạng và không thể trở lại hình dạng ban đầu.
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const W = 560, H = 560;
+
+// Physics constants
+const L0_mm = 150;           // natural length in mm
+const K = 25;                // spring constant (mm/100g per weight)
+const ELASTIC_LIMIT_N = 5;  // 500g = 5 weights
+const WARN_LIMIT_N = 4;     // 400g = 4 weights
+const PX_PER_MM = 1.5;
+
+// State
+let state = {
+  started: false,
+  numWeights: 0,        // current weights on spring
+  maxWeights: 0,        // maximum ever loaded (for permanent deformation)
+  l0_mm: L0_mm,
+  currentL_mm: L0_mm,
+  residualDeform: 0,    // permanent deformation after overload
+  showRuler: true,
+  showForce: false,
+  showExplain: false,
+  oscillating: false,
+  oscPhase: 0,
+  oscAmp: 0,
+  oscDecay: 0,
+  animFrame: null,
+  tableRows: [],
+  springColor: 'ok',   // ok | warn | danger
+  springBroken: false,
+};
+
+// Pixel positions
+const STAND_X = 260;
+const SPRING_TOP_Y = 80;    // where spring attaches to stand
+const RULER_X = 380;
+
+function springBottomY() {
+  const ext = (state.currentL_mm + state.residualDeform) * PX_PER_MM;
+  const osc = state.oscillating ? Math.sin(state.oscPhase) * state.oscAmp : 0;
+  return SPRING_TOP_Y + ext + osc;
+}
+
+function naturalBottomY() {
+  return SPRING_TOP_Y + state.l0_mm * PX_PER_MM;
+}
+
+// Draw everything
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+
+  // Background gradient
+  const bg = ctx.createLinearGradient(0,0,0,H);
+  bg.addColorStop(0, '#0d1e33');
+  bg.addColorStop(1, '#111827');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0,0,W,H);
+
+  // Lab floor
+  ctx.fillStyle = '#1a2a40';
+  ctx.fillRect(0, H-40, W, 40);
+  ctx.fillStyle = '#243450';
+  ctx.fillRect(0, H-40, W, 3);
+
+  drawStand();
+  if (state.showRuler) drawRuler();
+  drawSpring();
+  if (state.numWeights > 0) drawWeights();
+  if (state.showForce) drawForceVectors();
+  drawLabels();
+}
+
+function drawStand() {
+  // Vertical pole
+  ctx.save();
+  const grad = ctx.createLinearGradient(STAND_X-8, 0, STAND_X+8, 0);
+  grad.addColorStop(0, '#3a5070');
+  grad.addColorStop(.4, '#6a8ab0');
+  grad.addColorStop(1, '#2a4060');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.roundRect(STAND_X-8, 50, 16, H-90, 4);
+  ctx.fill();
+
+  // Top horizontal bar
+  const barGrad = ctx.createLinearGradient(STAND_X-90, 0, STAND_X+40, 0);
+  barGrad.addColorStop(0, '#2a4060');
+  barGrad.addColorStop(.5, '#6a8ab0');
+  barGrad.addColorStop(1, '#2a4060');
+  ctx.fillStyle = barGrad;
+  ctx.beginPath();
+  ctx.roundRect(STAND_X-90, 46, 140, 14, 4);
+  ctx.fill();
+
+  // Base
+  ctx.fillStyle = '#3a5070';
+  ctx.beginPath();
+  ctx.roundRect(STAND_X-60, H-60, 120, 22, 6);
+  ctx.fill();
+  ctx.strokeStyle = '#6a8ab0'; ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  // Clamp
+  ctx.fillStyle = '#4a7090';
+  ctx.beginPath();
+  ctx.roundRect(STAND_X-6, 58, 20, 18, 3);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawRuler() {
+  ctx.save();
+  const rx = RULER_X;
+  const ry = SPRING_TOP_Y;
+  const rh = 340;
+  const rw = 34;
+
+  // Ruler body — slightly darker yellow for better contrast
+  const rulerGrad = ctx.createLinearGradient(rx, 0, rx + rw, 0);
+  rulerGrad.addColorStop(0, '#e8d070');
+  rulerGrad.addColorStop(0.4, '#f8edaa');
+  rulerGrad.addColorStop(1, '#d4b84a');
+  ctx.fillStyle = rulerGrad;
+  ctx.beginPath();
+  ctx.roundRect(rx, ry, rw, rh, 3);
+  ctx.fill();
+  ctx.strokeStyle = '#9a7a10'; ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  // Draw numbers OUTSIDE the ruler on a dark bg strip for clarity
+  const numX = rx + rw + 2;
+  const numW = 36;
+  ctx.fillStyle = 'rgba(8,18,36,0.75)';
+  ctx.beginPath();
+  ctx.roundRect(numX, ry, numW, rh, 3);
+  ctx.fill();
+
+  // Tick marks + numbers
+  ctx.textAlign = 'left';
+  for (let mm = 0; mm <= 220; mm += 5) {
+    const y = ry + mm * PX_PER_MM;
+    if (y > ry + rh - 2) break;
+    const isMajor = mm % 50 === 0;
+    const isMed = mm % 10 === 0;
+
+    // Tick on ruler
+    const tickLen = isMajor ? 22 : isMed ? 14 : 7;
+    ctx.beginPath();
+    ctx.moveTo(rx, y);
+    ctx.lineTo(rx + tickLen, y);
+    ctx.strokeStyle = isMajor ? '#1a0a00' : '#3a2000';
+    ctx.lineWidth = isMajor ? 2 : isMed ? 1.3 : 0.7;
+    ctx.stroke();
+
+    // Numbers in the dark strip outside
+    if (isMajor) {
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 14px Nunito';
+      ctx.fillText(mm, numX + 4, y + 5);
+    } else if (isMed) {
+      ctx.fillStyle = '#aaccee';
+      ctx.font = 'bold 11px Nunito';
+      ctx.fillText(mm, numX + 4, y + 4);
+    }
+  }
+
+  // "mm" label at top
+  ctx.font = 'bold 12px Nunito';
+  ctx.fillStyle = '#ffffff';
+  ctx.textAlign = 'center';
+  ctx.fillText('mm', numX + numW/2, ry - 5);
+
+  // Blue fill showing current spring length
+  const fillH = Math.min((state.currentL_mm + state.residualDeform) * PX_PER_MM, rh - 2);
+  ctx.fillStyle = 'rgba(0,212,255,.22)';
+  ctx.fillRect(rx+1, ry, rw-2, fillH);
+
+  // Highlight line at l0 (natural length) — bright green dashed
+  const l0Y = ry + state.l0_mm * PX_PER_MM;
+  if (l0Y <= ry + rh) {
+    ctx.strokeStyle = '#00ff9f';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 3]);
+    ctx.beginPath();
+    ctx.moveTo(rx, l0Y);
+    ctx.lineTo(rx + rw + numW + 2, l0Y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    // l0 label
+    ctx.fillStyle = '#00ff9f';
+    ctx.font = 'bold 11px Nunito';
+    ctx.textAlign = 'right';
+    ctx.fillText('l₀', rx - 4, l0Y + 4);
+  }
+
+  // Highlight line at current spring bottom (l) — cyan solid
+  const curBotY = ry + (state.currentL_mm + state.residualDeform) * PX_PER_MM;
+  if (curBotY <= ry + rh && curBotY > ry + 4) {
+    ctx.strokeStyle = '#00d4ff';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(rx, curBotY);
+    ctx.lineTo(rx + rw + numW + 2, curBotY);
+    ctx.stroke();
+  }
+
+  // Dashed line from spring bottom to ruler
+  const sbY = springBottomY();
+  ctx.strokeStyle = '#00d4ff';
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([5, 3]);
+  ctx.beginPath();
+  ctx.moveTo(STAND_X + 16, sbY);
+  ctx.lineTo(rx, sbY);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Label: current l value — bright on dark
+  const labelY = Math.min(curBotY + 16, ry + rh - 4);
+  ctx.fillStyle = '#00d4ff';
+  ctx.font = 'bold 13px Nunito';
+  ctx.textAlign = 'left';
+  ctx.fillText('l=' + Math.round(state.currentL_mm + state.residualDeform) + 'mm', rx + rw + 4, labelY);
+
+  ctx.restore();
+}
+
+function getSpringColor() {
+  if (state.springColor === 'danger') return '#ff4444';
+  if (state.springColor === 'warn') return '#ffcc00';
+  return '#00d4ff';
+}
+
+function drawSpring() {
+  const topY = SPRING_TOP_Y;
+  const botY = springBottomY();
+  const x = STAND_X;
+  const coils = 12;
+  const amplitude = 14;
+
+  ctx.save();
+
+  // Draw coil spring
+  const segPerCoil = 8;
+  const totalPts = coils * segPerCoil;
+  const color = getSpringColor();
+
+  // Glow
+  ctx.shadowColor = color;
+  ctx.shadowBlur = state.springBroken ? 20 : 8;
+
+  ctx.beginPath();
+  ctx.moveTo(x, topY);
+
+  // Top straight bit
+  ctx.lineTo(x, topY + 8);
+
+  for (let i = 0; i <= totalPts; i++) {
+    const t = i / totalPts;
+    const y = topY + 8 + t * (botY - topY - 16);
+    const xoff = Math.sin(t * coils * Math.PI * 2) * amplitude;
+    // Stretch coils if overloaded
+    const stretch = state.springBroken ? 1 + state.residualDeform * 0.01 : 1;
+    if (i === 0) ctx.moveTo(x, topY + 8);
+    ctx.lineTo(x + xoff * stretch, y);
+  }
+
+  // Bottom straight bit
+  ctx.lineTo(x, botY);
+
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 3;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+
+  ctx.shadowBlur = 0;
+
+  // Hook at bottom
+  ctx.beginPath();
+  ctx.arc(x, botY + 10, 8, Math.PI, 0);
+  ctx.strokeStyle = '#8baabf'; ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+function drawWeights() {
+  const n = state.numWeights;
+  const bx = springBottomY() + 18;
+  const cx = STAND_X;
+
+  ctx.save();
+  for (let i = 0; i < n; i++) {
+    const y = bx + i * 36;
+    const isBottom = i === n-1;
+
+    // Shadow
+    ctx.shadowColor = 'rgba(0,0,0,.5)';
+    ctx.shadowBlur = 8;
+
+    // Weight body
+    const wGrad = ctx.createLinearGradient(cx-22, y, cx+22, y);
+    if (state.springColor === 'danger') {
+      wGrad.addColorStop(0, '#882222');
+      wGrad.addColorStop(.5, '#cc3333');
+      wGrad.addColorStop(1, '#882222');
+    } else if (state.springColor === 'warn') {
+      wGrad.addColorStop(0, '#886600');
+      wGrad.addColorStop(.5, '#cc9900');
+      wGrad.addColorStop(1, '#886600');
+    } else {
+      wGrad.addColorStop(0, '#1a4070');
+      wGrad.addColorStop(.5, '#2a6090');
+      wGrad.addColorStop(1, '#1a4070');
+    }
+    ctx.fillStyle = wGrad;
+    ctx.beginPath();
+    ctx.roundRect(cx-24, y, 48, 30, 6);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    // Border
+    ctx.strokeStyle = state.springColor === 'danger' ? '#ff4444' : state.springColor === 'warn' ? '#ffcc00' : '#4a90d9';
+    ctx.lineWidth = 1.5; ctx.stroke();
+
+    // Text
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 13px Nunito';
+    ctx.textAlign = 'center';
+    ctx.fillText('100 g', cx, y + 20);
+  }
+  ctx.restore();
+}
+
+function drawForceVectors() {
+  const botY = springBottomY();
+  const cx = STAND_X;
+  const mass_kg = state.numWeights * 0.1;
+  const F = mass_kg * 9.8;
+
+  ctx.save();
+
+  // Weight force (down)
+  if (F > 0) {
+    const arrowLen = Math.min(F * 20, 80);
+    ctx.beginPath();
+    ctx.moveTo(cx - 40, botY + 20);
+    ctx.lineTo(cx - 40, botY + 20 + arrowLen);
+    ctx.strokeStyle = '#ff6b6b'; ctx.lineWidth = 3;
+    ctx.stroke();
+    // Arrowhead
+    ctx.beginPath();
+    ctx.moveTo(cx-40, botY + 20 + arrowLen);
+    ctx.lineTo(cx-46, botY + 20 + arrowLen - 12);
+    ctx.lineTo(cx-34, botY + 20 + arrowLen - 12);
+    ctx.closePath();
+    ctx.fillStyle = '#ff6b6b'; ctx.fill();
+    if (state.showExplain) {
+      ctx.fillStyle = '#ff9999'; ctx.font = 'bold 13px Nunito'; ctx.textAlign = 'right';
+      ctx.fillText(`P = ${F.toFixed(2)} N`, cx-48, botY + 20 + arrowLen/2 + 4);
+    }
+
+    // Spring force (up)
+    ctx.beginPath();
+    ctx.moveTo(cx + 40, botY + 20);
+    ctx.lineTo(cx + 40, botY + 20 - arrowLen);
+    ctx.strokeStyle = '#00ff9f'; ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx+40, botY + 20 - arrowLen);
+    ctx.lineTo(cx+46, botY + 20 - arrowLen + 12);
+    ctx.lineTo(cx+34, botY + 20 - arrowLen + 12);
+    ctx.closePath();
+    ctx.fillStyle = '#00ff9f'; ctx.fill();
+    if (state.showExplain) {
+      ctx.fillStyle = '#00ff9f'; ctx.font = 'bold 13px Nunito'; ctx.textAlign = 'left';
+      ctx.fillText(`F = ${F.toFixed(2)} N`, cx+48, botY + 20 - arrowLen/2 + 4);
+    }
+  }
+
+  ctx.restore();
+
+  // Update force info panel
+  document.getElementById('fGrav').textContent = `Trọng lực: ${F.toFixed(2)} N`;
+  document.getElementById('fElastic').textContent = `Lực đàn hồi: ${F.toFixed(2)} N`;
+  if (state.showExplain) {
+    document.getElementById('fExplain').textContent = F > 0 
+      ? 'Lò xo cân bằng: F_đh = P'
+      : 'Chưa treo vật, chưa có lực';
+  }
+}
+
+function drawLabels() {
+  ctx.save();
+
+  // l0 bracket
+  if (state.numWeights > 0) {
+    const y0 = naturalBottomY();
+    const bot = springBottomY();
+    const bx = STAND_X - 68;
+
+    ctx.setLineDash([4,3]);
+    ctx.strokeStyle = 'rgba(0,212,255,.4)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(STAND_X - 28, SPRING_TOP_Y);
+    ctx.lineTo(bx + 4, SPRING_TOP_Y);
+    ctx.moveTo(STAND_X - 28, y0);
+    ctx.lineTo(bx + 4, y0);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(bx, SPRING_TOP_Y);
+    ctx.lineTo(bx, y0);
+    ctx.strokeStyle = '#00d4ff';
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([]);
+    ctx.stroke();
+
+    // Arrows
+    ctx.fillStyle = '#00d4ff';
+    ctx.beginPath(); ctx.moveTo(bx, SPRING_TOP_Y); ctx.lineTo(bx-5,SPRING_TOP_Y+12); ctx.lineTo(bx+5,SPRING_TOP_Y+12); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(bx, y0); ctx.lineTo(bx-5,y0-12); ctx.lineTo(bx+5,y0-12); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#00d4ff';
+    ctx.font = 'bold 15px Nunito';
+    ctx.textAlign = 'right';
+    ctx.fillText('l₀', bx - 8, (SPRING_TOP_Y + y0)/2 + 5);
+
+    // Δl bracket
+    if (bot > y0 + 5) {
+      ctx.setLineDash([4,3]);
+      ctx.strokeStyle = 'rgba(0,255,159,.4)'; ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(STAND_X - 28, y0);
+      ctx.lineTo(bx - 22, y0);
+      ctx.moveTo(STAND_X - 28, bot);
+      ctx.lineTo(bx - 22, bot);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(bx - 18, y0);
+      ctx.lineTo(bx - 18, bot);
+      ctx.strokeStyle = '#00ff9f'; ctx.lineWidth = 2.5; ctx.setLineDash([]);
+      ctx.stroke();
+
+      ctx.fillStyle = '#00ff9f';
+      ctx.beginPath(); ctx.moveTo(bx-18, y0); ctx.lineTo(bx-23,y0+12); ctx.lineTo(bx-13,y0+12); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(bx-18, bot); ctx.lineTo(bx-23,bot-12); ctx.lineTo(bx-13,bot-12); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#00ff9f';
+      ctx.font = 'bold 15px Nunito';
+      ctx.textAlign = 'right';
+      ctx.fillText('Δl', bx - 26, (y0 + bot)/2 + 5);
+    }
+  }
+
+  ctx.restore();
+}
+
+// Oscillation animation
+function startOscillation(amplitude) {
+  state.oscillating = true;
+  state.oscAmp = amplitude;
+  state.oscPhase = 0;
+  state.oscDecay = 0.12;
+}
+
+function animLoop() {
+  if (state.oscillating) {
+    state.oscPhase += 0.18;
+    state.oscAmp *= (1 - state.oscDecay);
+    if (state.oscAmp < 0.5) {
+      state.oscillating = false;
+      state.oscAmp = 0;
+    }
+  }
+  draw();
+  state.animFrame = requestAnimationFrame(animLoop);
+}
+
+// State computation
+function computeState() {
+  const n = state.numWeights;
+  const maxN = state.maxWeights;
+
+  // Deformation
+  let dl = n * K;
+  state.currentL_mm = state.l0_mm + dl;
+
+  // Permanent deformation from past overload
+  if (maxN > ELASTIC_LIMIT_N) {
+    const overN = maxN - ELASTIC_LIMIT_N;
+    state.residualDeform = Math.min(overN * 8, 60);
+    state.springBroken = true;
+  } else {
+    state.residualDeform = 0;
+    state.springBroken = false;
+  }
+
+  // Spring color
+  if (n > ELASTIC_LIMIT_N || maxN > ELASTIC_LIMIT_N) {
+    state.springColor = 'danger';
+  } else if (n >= WARN_LIMIT_N) {
+    state.springColor = 'warn';
+  } else {
+    state.springColor = 'ok';
+  }
+
+  updateUI();
+}
+
+function updateUI() {
+  const n = state.numWeights;
+  const mass_g = n * 100;
+  const dl = n * K; // Δl in mm
+  const currentL = state.l0_mm + dl + state.residualDeform;
+
+  // Measurement cards
+  document.getElementById('valL0').textContent = state.l0_mm;
+  document.getElementById('valL').textContent = Math.round(currentL);
+  document.getElementById('valDL').textContent = Math.round(dl + state.residualDeform);
+  document.getElementById('valMass').textContent = mass_g;
+
+  // Status pills
+  const statusPill = document.getElementById('statusPill');
+  const weightPill = document.getElementById('weightPill');
+  weightPill.textContent = `Số quả: ${n} (${mass_g}g)`;
+
+  if (!state.started) {
+    statusPill.textContent = '⏸ Chưa bắt đầu';
+    statusPill.className = 'status-pill status-ok';
+  } else if (n === 0) {
+    statusPill.textContent = '✅ Chưa treo vật';
+    statusPill.className = 'status-pill status-ok';
+  } else if (state.springBroken || state.maxWeights > ELASTIC_LIMIT_N) {
+    statusPill.textContent = '⚠️ Vượt giới hạn đàn hồi!';
+    statusPill.className = 'status-pill status-danger';
+  } else if (n >= WARN_LIMIT_N) {
+    statusPill.textContent = '⚠️ Gần giới hạn đàn hồi';
+    statusPill.className = 'status-pill status-warn';
+  } else {
+    statusPill.textContent = '✅ Trong giới hạn đàn hồi';
+    statusPill.className = 'status-pill status-ok';
+  }
+
+  // Force info
+  const F = (n * 0.1 * 9.8);
+  document.getElementById('fGrav').textContent = `Trọng lực (P): ${F.toFixed(2)} N`;
+  document.getElementById('fElastic').textContent = `Lực đàn hồi (F): ${F.toFixed(2)} N`;
+}
+
+// Table management
+function addTableRow() {
+  const n = state.numWeights;
+  const mass_g = n * 100;
+  const dl = n * K + state.residualDeform;
+  const currentL = state.l0_mm + dl;
+
+  let statusClass, statusText;
+  if (state.springBroken || state.maxWeights > ELASTIC_LIMIT_N) {
+    statusClass = 'td-danger'; statusText = 'Vượt giới hạn';
+  } else if (n >= WARN_LIMIT_N) {
+    statusClass = 'td-warn'; statusText = 'Gần giới hạn';
+  } else {
+    statusClass = 'td-ok'; statusText = 'Trong giới hạn';
+  }
+
+  const rowNum = state.tableRows.length + 1;
+  state.tableRows.push({ rowNum, mass_g, l0: state.l0_mm, l: Math.round(currentL), dl: Math.round(dl), statusClass, statusText });
+  renderTable();
+
+  if (state.tableRows.length >= 3) {
+    document.getElementById('conclusion').classList.add('show');
+  }
+}
+
+function renderTable() {
+  const tbody = document.getElementById('dataBody');
+  tbody.innerHTML = '';
+  state.tableRows.forEach((r, i) => {
+    const tr = document.createElement('tr');
+    if (i === state.tableRows.length - 1) tr.classList.add('new-row');
+    tr.innerHTML = `
+      <td>${r.rowNum}</td>
+      <td>${r.mass_g}</td>
+      <td>${r.l0}</td>
+      <td>${r.l}</td>
+      <td style="color:var(--accent2);font-weight:700">${r.dl}</td>
+      <td class="${r.statusClass}">${r.statusText}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+  tbody.scrollTop = tbody.scrollHeight;
+}
+
+// Buttons
+function startExperiment() {
+  state.started = true;
+  playSound('start');
+  updateUI();
+  draw();
+}
+
+function addWeight() {
+  if (!state.started) { startExperiment(); return; }
+  state.numWeights++;
+  if (state.numWeights > state.maxWeights) state.maxWeights = state.numWeights;
+  computeState();
+  startOscillation(state.numWeights > ELASTIC_LIMIT_N ? 30 : 14);
+  addTableRow();
+  playSound(state.springColor === 'danger' ? 'danger' : 'attach');
+}
+
+function addWeights(n) {
+  if (!state.started) { startExperiment(); }
+  for (let i = 0; i < n; i++) {
+    setTimeout(() => {
+      state.numWeights++;
+      if (state.numWeights > state.maxWeights) state.maxWeights = state.numWeights;
+      computeState();
+      startOscillation(12);
+      addTableRow();
+    }, i * 200);
+  }
+  playSound('attach');
+}
+
+function removeWeight() {
+  if (state.numWeights <= 0) return;
+  state.numWeights--;
+  computeState();
+  startOscillation(10);
+  playSound('remove');
+}
+
+function removeAllWeights() {
+  if (state.numWeights === 0) return;
+  state.numWeights = 0;
+  computeState();
+  if (state.maxWeights > ELASTIC_LIMIT_N) {
+    playSound('danger');
+  } else {
+    startOscillation(8);
+    playSound('remove');
+  }
+}
+
+function toggleRuler() {
+  state.showRuler = !state.showRuler;
+  document.getElementById('btnRuler').classList.toggle('active-toggle', state.showRuler);
+  draw();
+}
+
+function toggleForce() {
+  state.showForce = !state.showForce;
+  document.getElementById('btnForce').classList.toggle('active-toggle', state.showForce);
+  document.getElementById('forceInfo').classList.toggle('show', state.showForce);
+  draw();
+}
+
+function toggleExplain() {
+  state.showExplain = !state.showExplain;
+  document.getElementById('btnExplain').classList.toggle('active-toggle', state.showExplain);
+  draw();
+}
+
+function testElastic() {
+  // Auto-demo: add weights one by one
+  let i = 0;
+  const weights = [1,2,3,4,5,6];
+  function step() {
+    if (i >= weights.length) return;
+    state.numWeights = weights[i];
+    if (state.numWeights > state.maxWeights) state.maxWeights = state.numWeights;
+    computeState();
+    startOscillation(10);
+    addTableRow();
+    i++;
+    setTimeout(step, 700);
+  }
+  if (!state.started) state.started = true;
+  step();
+}
+
+function newSpring() {
+  state.maxWeights = 0;
+  state.numWeights = 0;
+  state.residualDeform = 0;
+  state.springBroken = false;
+  state.springColor = 'ok';
+  state.l0_mm = L0_mm;
+  computeState();
+  startOscillation(5);
+  playSound('start');
+}
+
+function resetAll() {
+  state = {
+    started: false, numWeights: 0, maxWeights: 0, l0_mm: L0_mm,
+    currentL_mm: L0_mm, residualDeform: 0, showRuler: true,
+    showForce: false, showExplain: false, oscillating: false,
+    oscPhase: 0, oscAmp: 0, oscDecay: 0, animFrame: state.animFrame,
+    tableRows: [], springColor: 'ok', springBroken: false,
+  };
+  document.getElementById('conclusion').classList.remove('show');
+  renderTable();
+  computeState();
+  playSound('start');
+}
+
+function clearData() {
+  state.tableRows = [];
+  document.getElementById('conclusion').classList.remove('show');
+  renderTable();
+}
+
+// Simple sound synthesis
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function playSound(type) {
+  try {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    const t = audioCtx.currentTime;
+    if (type === 'attach') {
+      osc.frequency.setValueAtTime(400, t);
+      osc.frequency.exponentialRampToValueAtTime(250, t+0.15);
+      gain.gain.setValueAtTime(0.15, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t+0.2);
+      osc.start(t); osc.stop(t+0.2);
+    } else if (type === 'remove') {
+      osc.frequency.setValueAtTime(300, t);
+      osc.frequency.exponentialRampToValueAtTime(500, t+0.1);
+      gain.gain.setValueAtTime(0.1, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t+0.15);
+      osc.start(t); osc.stop(t+0.15);
+    } else if (type === 'danger') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(180, t);
+      osc.frequency.setValueAtTime(200, t+0.1);
+      osc.frequency.setValueAtTime(170, t+0.2);
+      gain.gain.setValueAtTime(0.2, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t+0.4);
+      osc.start(t); osc.stop(t+0.4);
+    } else { // start
+      osc.frequency.setValueAtTime(523, t);
+      osc.frequency.setValueAtTime(659, t+0.1);
+      osc.frequency.setValueAtTime(784, t+0.2);
+      gain.gain.setValueAtTime(0.12, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t+0.35);
+      osc.start(t); osc.stop(t+0.35);
+    }
+  } catch(e) {}
+}
+
+// Init
+document.getElementById('btnRuler').classList.add('active-toggle');
+computeState();
+animLoop();
+
+// Keyboard shortcuts
+document.addEventListener('keydown', e => {
+  if (e.key === '+' || e.key === '=') addWeight();
+  if (e.key === '-') removeWeight();
+  if (e.key === '0') removeAllWeights();
+  if (e.key === 'r' || e.key === 'R') resetAll();
+});
+</script>
+</body>
+</html>
